@@ -59,7 +59,10 @@ pub mod types {
 
     //= [3.2.5.8 AP Exchange](https://docs.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/b15648e2-439a-4d04-b8a2-2f34c45690f9) =//
     pub const AD_AUTH_DATA_AP_OPTION_TYPE: [u8; 2] = [0x00, 0x8f];
-    pub const KERB_AP_OPTIONS_CBT: [u8; 2] = [0x40, 0x00];
+    /// `KERB_AP_OPTIONS_CBT` (0x00004000) as the `ad-data` of an `AD-AUTH-DATA-AP-OPTIONS` element:
+    /// a 32-bit little-endian integer, four bytes. MIT krb5's acceptor refuses any other length
+    /// with `KRB5KRB_AP_ERR_MSG_TYPE` ("Invalid message type").
+    pub const KERB_AP_OPTIONS_CBT: [u8; 4] = 0x4000u32.to_le_bytes();
 }
 
 pub mod key_usages {
@@ -245,4 +248,15 @@ pub mod error_codes {
     pub const KRB_AP_ERR_IAKERB_KDC_NOT_FOUND: u32 = 85;
     /// The KDC did not respond to the IAKERB proxy.
     pub const KRB_AP_ERR_IAKERB_KDC_NO_RESPONSE: u32 = 86;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::types::KERB_AP_OPTIONS_CBT;
+
+    #[test]
+    fn kerb_ap_options_cbt_is_a_32_bit_little_endian_integer() {
+        assert_eq!(KERB_AP_OPTIONS_CBT, [0x00, 0x40, 0x00, 0x00]);
+        assert_eq!(u32::from_le_bytes(KERB_AP_OPTIONS_CBT), 0x4000);
+    }
 }
